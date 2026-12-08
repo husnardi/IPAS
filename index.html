@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Akar Tumbuhan - IPAS Kelas 4 SD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Judul ramah anak) & Nunito (Teks bacaan jelas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        leaf: {
+                            light: '#dcfce7',
+                            DEFAULT: '#22c55e',
+                            dark: '#15803d',
+                        },
+                        soil: {
+                            light: '#fef3c7',
+                            DEFAULT: '#d97706',
+                            dark: '#78350f',
+                        },
+                        sky: {
+                            light: '#e0f2fe',
+                            DEFAULT: '#0ea5e9',
+                            dark: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi kustom ramah anak */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(1.4); opacity: 0; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        .hotspot-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            transform-origin: center;
+            transform-box: fill-box;
+        }
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: bounce-gentle 3s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        /* Mencegah highlight biru saat tap cepat di HP */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 min-h-screen font-sans text-slate-800 selection:bg-emerald-200">
+
+    <!-- =====================================================================
+         KONFIGURASI GURU (TEMPELKAN LINK GOOGLE DOCS & APPS SCRIPT DI SINI)
+         ===================================================================== -->
+    <script>
+        const CONFIG_GURU = {
+            // 1. Ganti tautan di bawah ini dengan link Google Dokumen (Bahan Bacaan / LKPD)
+            // Pastikan akses Google Docs diatur ke "Siapa saja yang memiliki link dapat melihat"
+            GOOGLE_DOCS_URL: "https://docs.google.com/document/d/CONTOH_ID_DOKUMEN_GURU/edit?usp=sharing",
+
+            // 2. Ganti tautan di bawah ini dengan URL Web App dari Google Apps Script Anda
+            // (Lihat panduan pemasangan untuk cara mendapatkan URL ini)
+            GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/CONTOH_ID_DEPLOYMENT_SCRIPT/exec"
+        };
+    </script>
+
+    <!-- NOTIFIKASI TOAST (Pengganti alert() agar ramah pengguna) -->
+    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 max-w-sm w-11/12">
+        <div id="toast-content" class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-center text-sm md:text-base flex items-center justify-center gap-2 border-2 border-white/20">
+            <span id="toast-icon">💡</span>
+            <span id="toast-message">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HEADER / NAVBAR (Tampil setelah siswa login)
+         ===================================================================== -->
+    <header id="app-header" class="hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-4 border-emerald-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl shadow-inner font-display">
+                    🌱
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-emerald-800 text-base sm:text-lg leading-tight">Petualangan Akar</h1>
+                    <p id="student-badge" class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full inline-block">
+                        Siswa • Kelas 4
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tombol Bahan Bacaan & Kontrol Suara -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" id="sound-btn" title="Suara Efek" class="p-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold text-sm transition active:scale-95">
+                    🔊
+                </button>
+                <a id="header-docs-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm shadow-sm border-b-2 border-amber-600 transition active:scale-95 flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span class="hidden sm:inline">Bahan Bacaan</span>
+                    <span class="sm:hidden">Bacaan</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Utama (3 Tahap Belajar) -->
+        <nav class="max-w-4xl mx-auto px-4 pb-2.5 pt-1 grid grid-cols-3 gap-2">
+            <button onclick="switchTab('eksplorasi')" id="tab-eksplorasi" class="nav-tab py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-sm md:text-base transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-md border-b-4 border-emerald-700">
+                <span>🔍</span> <span>1. Jelajah Akar</span>
+            </button>
+            <button onclick="switchTab('minigame')" id="tab-minigame" class="nav-tab py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-sm md:text-base transition flex items-center justify-center gap-1.5 bg-white text-slate-600 hover:bg-emerald-50 border-2 border-slate-200">
+                <span>🎮</span> <span>2. Pilah Akar</span>
+            </button>
+            <button onclick="switchTab('kuis')" id="tab-kuis" class="nav-tab py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-sm md:text-base transition flex items-center justify-center gap-1.5 bg-white text-slate-600 hover:bg-emerald-50 border-2 border-slate-200">
+                <span>🏆</span> <span>3. Kuis Seru</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- =====================================================================
+         HALAMAN 0: LOGIN SEDERHANA SISWA
+         ===================================================================== -->
+    <main id="screen-login" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border-4 border-emerald-200 p-6 sm:p-8 text-center relative overflow-hidden">
+            <!-- Dekorasi Latar -->
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-amber-100 rounded-full opacity-60 pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-emerald-100 rounded-full opacity-60 pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-emerald-500 to-lime-400 rounded-3xl shadow-lg flex items-center justify-center text-4xl mb-4 animate-float border-4 border-white">
+                    🌿
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs tracking-wide uppercase mb-2">
+                    IPAS • Fase B (Kelas 4 SD)
+                </span>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl text-slate-800 mb-2">
+                    Bagian Akar & Fungsinya
+                </h1>
+                <p class="text-slate-600 text-sm sm:text-base mb-6 font-medium">
+                    Halo Penjelajah Cilik! Yuk kenali rahasia di balik bagian tumbuhan yang tersembunyi di dalam tanah.
+                </p>
+
+                <!-- Form Login -->
+                <form id="login-form" class="space-y-4 text-left">
+                    <div>
+                        <label for="input-nama" class="block text-sm font-extrabold text-slate-700 mb-1">
+                            Nama Lengkapmu:
+                        </label>
+                        <input type="text" id="input-nama" required placeholder="Contoh: Budi Santoso" 
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-slate-50 focus:bg-white transition">
+                    </div>
+
+                    <div>
+                        <label for="input-kelas" class="block text-sm font-extrabold text-slate-700 mb-1">
+                            Kelas:
+                        </label>
+                        <select id="input-kelas" required 
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold text-slate-800 bg-slate-50 focus:bg-white transition">
+                            <option value="" disabled selected>-- Pilih Kelasmu --</option>
+                            <option value="4A">Kelas 4A</option>
+                            <option value="4B">Kelas 4B</option>
+                            <option value="4C">Kelas 4C</option>
+                            <option value="4">Kelas 4 (Umum)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg shadow-lg border-b-4 border-emerald-700 transition transform active:scale-95 flex items-center justify-center gap-2 mt-2">
+                        <span>🚀</span> Mulai Belajar Sekarang!
+                    </button>
+                </form>
+
+                <!-- Tautan Bahan Bacaan Google Docs -->
+                <div class="mt-6 pt-5 border-t-2 border-dashed border-slate-200">
+                    <p class="text-xs font-bold text-slate-500 mb-2">Ingin membaca materi dari Bapak/Ibu Guru dulu?</p>
+                    <a id="login-docs-link" href="#" target="_blank" rel="noopener noreferrer" 
+                        class="w-full py-3 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm border-2 border-amber-300 transition flex items-center justify-center gap-2">
+                        <span>📄</span> Buka Bahan Bacaan (Google Docs)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 1: EKSPLORASI INTERAKTIF (KLIK & PELAJARI)
+         ===================================================================== -->
+    <section id="screen-eksplorasi" class="hidden max-w-4xl mx-auto px-4 py-6 space-y-6">
+        <!-- Kartu Instruksi -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl bg-emerald-100 p-2.5 rounded-2xl">👆</span>
+                <div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl text-emerald-900">Klik Titik Berkedip pada Akar!</h2>
+                    <p class="text-sm text-slate-600 font-medium">Sentuh lingkaran berwarna pada gambar untuk mengetahui nama dan tugas setiap bagian akar.</p>
+                </div>
+            </div>
+            <!-- Pilihan Mode Tampilan SVG -->
+            <div class="flex bg-slate-100 p-1.5 rounded-2xl w-full sm:w-auto shrink-0">
+                <button onclick="setExploreView('anatomi')" id="btn-view-anatomi" class="flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-white shadow transition">
+                    Anatomi Akar
+                </button>
+                <button onclick="setExploreView('jenis')" id="btn-view-jenis" class="flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition">
+                    Tunggang vs Serabut
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW A: ANATOMI AKAR INTERAKTIF (SVG VEKTOR) -->
+        <div id="view-anatomi" class="bg-white rounded-3xl shadow-lg border-4 border-amber-200 overflow-hidden">
+            <div class="p-4 bg-amber-50 border-b-2 border-amber-200 flex items-center justify-between">
+                <span class="font-display font-bold text-amber-900 text-sm sm:text-base">🔬 Struktur Bagian-Bagian Akar</span>
+                <span id="explored-counter" class="text-xs font-extrabold bg-white text-emerald-700 px-3 py-1 rounded-full border border-emerald-200">
+                    Dipilih: 0 / 4 Bagian
+                </span>
+            </div>
+
+            <!-- Kanvas SVG Interaktif Responsif -->
+            <div class="relative w-full max-w-2xl mx-auto p-2 sm:p-4 select-none">
+                <svg viewBox="0 0 600 460" class="w-full h-auto rounded-2xl shadow-inner bg-sky-100">
+                    <!-- Langit & Awan -->
+                    <circle cx="520" cy="55" r="32" fill="#FDE047" opacity="0.9"/>
+                    <path d="M80 60 Q95 40 115 55 Q135 40 150 60 Q165 65 155 80 L75 80 Q65 65 80 60 Z" fill="#FFFFFF" opacity="0.85"/>
+
+                    <!-- Pangkal Batang & Daun Hijau di Atas Tanah -->
+                    <path d="M285 130 L285 65 Q285 45 300 45 Q315 45 315 65 L315 130 Z" fill="#16A34A"/>
+                    <!-- Daun Kiri -->
+                    <path d="M285 85 C240 50, 200 75, 230 105 C250 115, 275 100, 285 95 Z" fill="#22C55E"/>
+                    <path d="M285 90 L240 82" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Daun Kanan -->
+                    <path d="M315 75 C360 40, 400 65, 370 95 C350 105, 325 90, 315 85 Z" fill="#22C55E"/>
+                    <path d="M315 80 L360 72" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- Lapisan Tanah -->
+                    <rect x="0" y="130" width="600" height="330" fill="#92400E"/>
+                    <!-- Lapisan Humus Atas -->
+                    <path d="M0 130 Q150 122 300 130 T600 130 L600 165 Q450 175 300 165 T0 165 Z" fill="#78350F"/>
+                    <!-- Tekstur Batu & Butiran Tanah -->
+                    <circle cx="90" cy="210" r="8" fill="#B45309" opacity="0.6"/>
+                    <circle cx="510" cy="240" r="11" fill="#78350F" opacity="0.7"/>
+                    <circle cx="130" cy="360" r="9" fill="#78350F" opacity="0.7"/>
+                    <circle cx="480" cy="390" r="7" fill="#B45309" opacity="0.6"/>
+                    <!-- Tetesan Air dalam Tanah -->
+                    <path d="M165 270 Q173 285 165 292 Q157 285 165 270 Z" fill="#38BDF8" opacity="0.8"/>
+                    <path d="M430 310 Q438 325 430 332 Q422 325 430 310 Z" fill="#38BDF8" opacity="0.8"/>
+
+                    <!-- 1. BATANG AKAR (Akar Utama) -->
+                    <path d="M285 130 L315 130 L306 385 L294 385 Z" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+
+                    <!-- 2. CABANG AKAR -->
+                    <!-- Cabang Kiri -->
+                    <path d="M292 190 Q230 210 175 245 Q230 222 293 210 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+                    <path d="M294 265 Q220 295 160 340 Q225 308 295 285 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+                    <!-- Cabang Kanan -->
+                    <path d="M308 175 Q375 195 430 225 Q375 208 307 195 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+                    <path d="M306 250 Q380 280 445 320 Q380 295 305 270 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+                    <path d="M304 320 Q355 345 395 375 Q350 355 303 335 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+
+                    <!-- 3. RAMBUT AKAR (Serabut halus di ujung cabang) -->
+                    <g stroke="#FEF3C7" stroke-width="2" stroke-linecap="round">
+                        <!-- Sekitar cabang kiri atas -->
+                        <line x1="205" y1="228" x2="190" y2="215"/>
+                        <line x1="190" y1="236" x2="172" y2="232"/>
+                        <line x1="215" y1="224" x2="205" y2="242"/>
+                        <!-- Sekitar cabang kanan atas -->
+                        <line x1="400" y1="210" x2="418" y2="198"/>
+                        <line x1="415" y1="218" x2="438" y2="215"/>
+                        <line x1="390" y1="206" x2="402" y2="225"/>
+                        <!-- Sekitar cabang kiri bawah -->
+                        <line x1="195" y1="315" x2="175" y2="305"/>
+                        <line x1="180" y1="326" x2="158" y2="325"/>
+                        <!-- Sekitar cabang kanan bawah -->
+                        <line x1="415" y1="302" x2="438" y2="295"/>
+                        <line x1="425" y1="310" x2="450" y2="312"/>
+                    </g>
+
+                    <!-- 4. TUDUNG AKAR (Pelindung di ujung paling bawah) -->
+                    <path d="M292 382 Q300 412 308 382 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
+
+                    <!-- Label Permukaan Tanah -->
+                    <rect x="16" y="114" width="130" height="26" rx="13" fill="#15803D"/>
+                    <text x="81" y="131" font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">Permukaan Tanah</text>
+
+                    <!-- =========================================================
+                         TITIK HOTSPOT INTERAKTIF (KLIK / SENTUH)
+                         ========================================================= -->
+                    
+                    <!-- Hotspot 1: Batang Akar -->
+                    <g class="cursor-pointer" onclick="showPartInfo('batang')">
+                        <circle cx="300" cy="175" r="22" fill="#EF4444" class="hotspot-ring"/>
+                        <circle cx="300" cy="175" r="15" fill="#EF4444" stroke="#FFFFFF" stroke-width="3"/>
+                        <text x="300" y="180" font-family="Fredoka, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+                    </g>
+
+                    <!-- Hotspot 2: Cabang Akar -->
+                    <g class="cursor-pointer" onclick="showPartInfo('cabang')">
+                        <circle cx="225" cy="218" r="22" fill="#3B82F6" class="hotspot-ring"/>
+                        <circle cx="225" cy="218" r="15" fill="#3B82F6" stroke="#FFFFFF" stroke-width="3"/>
+                        <text x="225" y="223" font-family="Fredoka, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+                    </g>
+
+                    <!-- Hotspot 3: Rambut Akar -->
+                    <g class="cursor-pointer" onclick="showPartInfo('rambut')">
+                        <circle cx="422" cy="212" r="22" fill="#10B981" class="hotspot-ring"/>
+                        <circle cx="422" cy="212" r="15" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
+                        <text x="422" y="217" font-family="Fredoka, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+                    </g>
+
+                    <!-- Hotspot 4: Tudung Akar -->
+                    <g class="cursor-pointer" onclick="showPartInfo('tudung')">
+                        <circle cx="300" cy="396" r="22" fill="#8B5CF6" class="hotspot-ring"/>
+                        <circle cx="300" cy="396" r="15" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="3"/>
+                        <text x="300" y="401" font-family="Fredoka, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Tombol Cepat Bagian Akar (Alternatif tap mudah di bawah gambar) -->
+            <div class="p-4 bg-slate-50 border-t-2 border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button onclick="showPartInfo('batang')" class="p-3 rounded-2xl bg-red-50 hover:bg-red-100 border-2 border-red-200 text-red-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <span class="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs">1</span>
+                    Batang Akar
+                </button>
+                <button onclick="showPartInfo('cabang')" class="p-3 rounded-2xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 text-blue-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <span class="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs">2</span>
+                    Cabang Akar
+                </button>
+                <button onclick="showPartInfo('rambut')" class="p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-emerald-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">3</span>
+                    Rambut Akar
+                </button>
+                <button onclick="showPartInfo('tudung')" class="p-3 rounded-2xl bg-purple-50 hover:bg-purple-100 border-2 border-purple-200 text-purple-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <span class="w-6 h-6 rounded-full bg-purple-500 text-white flex items-center justify-center text-xs">4</span>
+                    Tudung Akar
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW B: PERBANDINGAN AKAR TUNGGANG VS AKAR SERABUT -->
+        <div id="view-jenis" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Kartu Akar Tunggang -->
+            <div onclick="showPartInfo('tunggang')" class="cursor-pointer bg-white rounded-3xl shadow-lg border-4 border-emerald-300 overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1">
+                <div class="bg-emerald-500 text-white p-4 text-center">
+                    <h3 class="font-display font-bold text-xl">🌳 Akar Tunggang</h3>
+                    <p class="text-xs font-bold text-emerald-100">Klik kartu untuk detail lengkap!</p>
+                </div>
+                <div class="p-4 bg-amber-50/50">
+                    <!-- SVG Akar Tunggang -->
+                    <svg viewBox="0 0 300 240" class="w-full h-48 mx-auto rounded-2xl bg-sky-100">
+                        <rect x="0" y="70" width="300" height="170" fill="#92400E"/>
+                        <path d="M142 70 L142 25 L158 25 L158 70 Z" fill="#16A34A"/>
+                        <circle cx="150" cy="25" r="22" fill="#22C55E"/>
+                        <!-- Satu akar utama besar menghujam ke bawah -->
+                        <path d="M140 70 L160 70 L153 215 L147 215 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+                        <!-- Cabang-cabang kecil dari akar utama -->
+                        <path d="M144 105 Q110 120 85 135" stroke="#FDE68A" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        <path d="M156 120 Q190 135 215 150" stroke="#FDE68A" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        <path d="M146 155 Q115 170 95 185" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <path d="M154 170 Q180 185 200 198" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </div>
+                <div class="p-5">
+                    <p class="text-slate-700 font-bold text-sm mb-2">Ciri Utama:</p>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                        Memiliki <strong>satu akar utama yang besar dan kuat</strong> tumbuh lurus ke bawah, lalu bercabang-cabang menjadi akar kecil.
+                    </p>
+                    <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 text-xs font-extrabold text-emerald-800">
+                        Contoh: Mangga, Wortel, Bayam, Jambu, Kacang Tanah.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Akar Serabut -->
+            <div onclick="showPartInfo('serabut')" class="cursor-pointer bg-white rounded-3xl shadow-lg border-4 border-amber-300 overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1">
+                <div class="bg-amber-500 text-white p-4 text-center">
+                    <h3 class="font-display font-bold text-xl">🌾 Akar Serabut</h3>
+                    <p class="text-xs font-bold text-amber-100">Klik kartu untuk detail lengkap!</p>
+                </div>
+                <div class="p-4 bg-amber-50/50">
+                    <!-- SVG Akar Serabut -->
+                    <svg viewBox="0 0 300 240" class="w-full h-48 mx-auto rounded-2xl bg-sky-100">
+                        <rect x="0" y="70" width="300" height="170" fill="#92400E"/>
+                        <!-- Daun rumput/padi -->
+                        <path d="M150 70 Q120 20 95 30" stroke="#22C55E" stroke-width="7" stroke-linecap="round" fill="none"/>
+                        <path d="M150 70 Q150 15 150 15" stroke="#16A34A" stroke-width="7" stroke-linecap="round" fill="none"/>
+                        <path d="M150 70 Q180 20 205 30" stroke="#22C55E" stroke-width="7" stroke-linecap="round" fill="none"/>
+                        <!-- Banyak akar serabut berukuran sama menyebar dari pangkal -->
+                        <g stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round" fill="none">
+                            <path d="M145 70 Q100 110 75 170"/>
+                            <path d="M147 70 Q115 130 100 195"/>
+                            <path d="M149 70 Q135 140 130 205"/>
+                            <path d="M151 70 Q155 145 155 210"/>
+                            <path d="M153 70 Q175 135 185 198"/>
+                            <path d="M155 70 Q200 115 225 175"/>
+                            <path d="M146 70 Q90 95 65 135"/>
+                            <path d="M154 70 Q210 95 235 135"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="p-5">
+                    <p class="text-slate-700 font-bold text-sm mb-2">Ciri Utama:</p>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                        <strong>Tidak memiliki akar utama.</strong> Semua akar tumbuh menyebar dari pangkal batang dengan ukuran yang hampir sama kecil seperti benang.
+                    </p>
+                    <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 text-xs font-extrabold text-amber-800">
+                        Contoh: Padi, Jagung, Kelapa, Pisang, Rumput.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tombol Lanjut ke Mini Game -->
+        <div class="text-center pt-2">
+            <button onclick="switchTab('minigame')" class="px-8 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-lg shadow-lg border-b-4 border-sky-700 transition transform active:scale-95 inline-flex items-center gap-2">
+                <span>Sudah Paham! Lanjut ke Game Pilah Akar</span> <span>➡️</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- MODAL POPUP KARTU INFORMASI BAGIAN AKAR -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-emerald-300 transform transition-all scale-100">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <div id="modal-icon" class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center text-3xl shrink-0">
+                        🌱
+                    </div>
+                    <div>
+                        <span id="modal-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            Bagian Akar
+                        </span>
+                        <h3 id="modal-title" class="font-display font-bold text-2xl text-slate-800 mt-0.5">
+                            Nama Bagian
+                        </h3>
+                    </div>
+                </div>
+                <button onclick="closePartModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 font-bold text-xl flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-slate-700">
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                    <p class="text-xs font-extrabold text-sky-800 uppercase mb-1">📖 Apa itu?</p>
+                    <p id="modal-desc" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+                </div>
+
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <p class="text-xs font-extrabold text-amber-800 uppercase mb-1">⚡ Tugas Utamanya:</p>
+                    <p id="modal-func" class="text-sm sm:text-base font-bold text-amber-950 leading-relaxed"></p>
+                </div>
+
+                <div id="modal-example-box" class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                    <p class="text-xs font-extrabold text-emerald-800 uppercase mb-0.5">🌿 Fakta Seru / Contoh:</p>
+                    <p id="modal-example" class="text-sm font-semibold text-emerald-900"></p>
+                </div>
+            </div>
+
+            <button onclick="closePartModal()" class="w-full mt-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base shadow-md border-b-4 border-emerald-700 transition active:scale-95">
+                Oke, Aku Mengerti! 👍
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HALAMAN 2: MINI-GAME KLASIFIKASI (TAP-TO-SELECT)
+         ===================================================================== -->
+    <section id="screen-minigame" class="hidden max-w-4xl mx-auto px-4 py-6 space-y-6">
+        <!-- Header Mini Game -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-sky-900">🎮 Tantangan Pilah Jenis Akar!</h2>
+                <p class="text-sm text-slate-600 font-medium">
+                    <strong>Cara Main:</strong> Ketuk/klik kartu tumbuhan di bawah, lalu ketuk keranjang <strong>Akar Tunggang</strong> atau <strong>Akar Serabut</strong> yang tepat!
+                </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-300 text-center">
+                    <span class="block text-[10px] font-extrabold uppercase text-amber-800">Berhasil</span>
+                    <span id="game-score-display" class="font-display font-bold text-xl text-amber-900">0 / 6</span>
+                </div>
+                <button onclick="resetMiniGame()" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition" title="Ulangi Permainan">
+                    🔄 Ulang
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Kartu Tumbuhan yang Harus Dipilah -->
+        <div class="bg-white/80 rounded-3xl p-5 border-2 border-dashed border-slate-300">
+            <p id="game-hint-text" class="text-center text-sm font-extrabold text-slate-600 mb-4">
+                👇 Pilih salah satu kartu tumbuhan di bawah ini:
+            </p>
+            <div id="plant-cards-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                <!-- Kartu di-render lewat JavaScript -->
+            </div>
+
+            <!-- Layar Kemenangan Mini Game -->
+            <div id="game-complete-banner" class="hidden text-center py-6 space-y-3">
+                <div class="text-5xl animate-bounce">🎉🌟🎉</div>
+                <h3 class="font-display font-bold text-2xl text-emerald-700">Luar Biasa! Semua Tumbuhan Berhasil Dipilah!</h3>
+                <p class="text-slate-600 font-medium text-sm">Kamu sudah jago membedakan tumbuhan berakar tunggang dan serabut.</p>
+                <button onclick="switchTab('kuis')" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-base shadow-lg border-b-4 border-emerald-700 transition">
+                    Lanjut ke Kuis Evaluasi 🏆
+                </button>
+            </div>
+        </div>
+
+        <!-- Dua Keranjang Klasifikasi (Target Tap) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Keranjang Akar Tunggang -->
+            <div onclick="dropToBasket('tunggang')" id="basket-tunggang" 
+                class="cursor-pointer bg-gradient-to-b from-emerald-50 to-emerald-100 rounded-3xl p-5 border-4 border-emerald-400 shadow-md hover:shadow-lg transition transform active:scale-98 flex flex-col justify-between min-h-[200px]">
+                <div class="text-center">
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white font-display font-bold text-sm mb-1">
+                        KERANJANG 1
+                    </span>
+                    <h3 class="font-display font-bold text-2xl text-emerald-900">🌳 Akar Tunggang</h3>
+                    <p class="text-xs font-bold text-emerald-700 mt-1">Punya 1 akar utama besar & kokoh</p>
+                </div>
+                
+                <!-- Daftar tumbuhan yang masuk ke keranjang ini -->
+                <div id="collected-tunggang" class="mt-4 flex flex-wrap justify-center gap-2 min-h-[56px] p-2 rounded-2xl bg-white/70 border border-emerald-200">
+                    <span class="text-xs text-emerald-600/70 font-bold self-center empty-placeholder">Ketuk di sini untuk memasukkan...</span>
+                </div>
+            </div>
+
+            <!-- Keranjang Akar Serabut -->
+            <div onclick="dropToBasket('serabut')" id="basket-serabut" 
+                class="cursor-pointer bg-gradient-to-b from-amber-50 to-amber-100 rounded-3xl p-5 border-4 border-amber-400 shadow-md hover:shadow-lg transition transform active:scale-98 flex flex-col justify-between min-h-[200px]">
+                <div class="text-center">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-600 text-white font-display font-bold text-sm mb-1">
+                        KERANJANG 2
+                    </span>
+                    <h3 class="font-display font-bold text-2xl text-amber-900">🌾 Akar Serabut</h3>
+                    <p class="text-xs font-bold text-amber-800 mt-1">Banyak akar kecil menyebar seperti benang</p>
+                </div>
+
+                <!-- Daftar tumbuhan yang masuk ke keranjang ini -->
+                <div id="collected-serabut" class="mt-4 flex flex-wrap justify-center gap-2 min-h-[56px] p-2 rounded-2xl bg-white/70 border border-amber-200">
+                    <span class="text-xs text-amber-700/70 font-bold self-center empty-placeholder">Ketuk di sini untuk memasukkan...</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         HALAMAN 3: KUIS EVALUASI (5 SOAL PILIHAN GANDA + KIRIM SKOR)
+         ===================================================================== -->
+    <section id="screen-kuis" class="hidden max-w-3xl mx-auto px-4 py-6">
+        <!-- Kontainer Soal Aktif -->
+        <div id="quiz-active-box" class="bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-6 sm:p-8">
+            <!-- Progress Bar Soal -->
+            <div class="flex items-center justify-between mb-3">
+                <span id="quiz-progress-text" class="font-display font-bold text-sky-800 text-sm sm:text-base">
+                    Soal 1 dari 5
+                </span>
+                <span class="text-xs font-extrabold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">
+                    Nilai per soal: 20 poin
+                </span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-6">
+                <div id="quiz-progress-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <!-- Teks Pertanyaan -->
+            <div class="mb-6">
+                <h3 id="quiz-question-text" class="font-display font-bold text-xl sm:text-2xl text-slate-800 leading-snug">
+                    Memuat pertanyaan...
+                </h3>
+            </div>
+
+            <!-- Pilihan Jawaban (A, B, C, D) -->
+            <div id="quiz-options-container" class="space-y-3">
+                <!-- Opsi di-render via JavaScript -->
+            </div>
+
+            <!-- Kotak Pembahasan Singkat (Muncul setelah menjawab) -->
+            <div id="quiz-feedback-box" class="hidden mt-6 p-4 rounded-2xl border-2">
+                <p id="quiz-feedback-title" class="font-display font-bold text-base mb-1"></p>
+                <p id="quiz-feedback-desc" class="text-sm font-medium leading-relaxed"></p>
+                <button onclick="nextQuestion()" id="quiz-next-btn" class="mt-4 w-full sm:w-auto px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-base shadow border-b-4 border-sky-700 transition">
+                    Soal Berikutnya ➡️
+                </button>
+            </div>
+        </div>
+
+        <!-- Kontainer Hasil Akhir & Kirim Nilai ke Google Spreadsheet -->
+        <div id="quiz-result-box" class="hidden bg-white rounded-3xl shadow-xl border-4 border-emerald-300 p-6 sm:p-8 text-center">
+            <div class="w-24 h-24 mx-auto bg-amber-100 rounded-full flex items-center justify-center text-5xl mb-4 border-4 border-amber-300 shadow-inner">
+                🏆
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-800 mb-1">
+                Kuis Selesai!
+            </h2>
+            <p id="result-student-info" class="text-slate-600 font-bold text-base mb-6">
+                Hebat sekali, Siswa Kelas 4!
+            </p>
+
+            <!-- Kartu Skor Besar -->
+            <div class="max-w-xs mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-3xl p-6 shadow-lg mb-6">
+                <span class="block text-xs font-extrabold uppercase tracking-widest text-emerald-100 mb-1">Skor Akhir Kamu</span>
+                <span id="final-score-number" class="font-display font-bold text-6xl block">100</span>
+                <span id="final-correct-count" class="text-xs font-bold text-emerald-100 mt-2 block">Benar 5 dari 5 soal</span>
+            </div>
+
+            <!-- Tombol Kirim Nilai ke Google Spreadsheet -->
+            <div class="max-w-md mx-auto space-y-3">
+                <button onclick="submitScoreToTeacher()" id="btn-submit-score" 
+                    class="w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-lg shadow-lg border-b-4 border-amber-600 transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>📤</span> <span>Kirim Nilai ke Guru</span>
+                </button>
+
+                <!-- Status Pengiriman -->
+                <div id="submit-status-box" class="hidden p-4 rounded-2xl text-sm font-bold"></div>
+
+                <button onclick="restartQuiz()" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                    🔄 Ulangi Kuis dari Awal
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIKA INTERAKTIF, WEB AUDIO API, & GOOGLE SHEETS SYNC
+         ===================================================================== -->
+    <script>
+        // --- 1. STATE APLIKASI ---
+        let studentData = {
+            nama: "",
+            kelas: ""
+        };
+        let soundEnabled = true;
+        let exploredParts = new Set();
+        let selectedPlantId = null;
+        let classifiedCount = 0;
+
+        // State Kuis
+        let currentQuestionIdx = 0;
+        let quizScore = 0;
+        let correctAnswersCount = 0;
+        let questionAnswered = false;
+        let scoreSubmitted = false;
+
+        // --- 2. INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Pasang link Google Docs dari konfigurasi guru
+            document.getElementById('login-docs-link').href = CONFIG_GURU.GOOGLE_DOCS_URL;
+            document.getElementById('header-docs-link').href = CONFIG_GURU.GOOGLE_DOCS_URL;
+
+            // Cek apakah siswa sudah pernah mengisi nama di sesi ini
+            const savedStudent = sessionStorage.getItem('ipas_akar_student');
+            if (savedStudent) {
+                studentData = JSON.parse(savedStudent);
+                enterMainApp();
+            }
+
+            // Render kartu mini-game
+            renderMiniGameCards();
+        });
+
+        // --- 3. WEB AUDIO API (EFEK SUARA SINTESIS TANPA FILE EKSTERNAL) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    // Nada ceria naik (Do - Mi - Sol)
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);       // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    // Nada rendah lembut
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'win') {
+                    // Fanfare kemenangan singkat
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(783.99, now + 0.24);
+                    osc.frequency.setValueAtTime(1046.50, now + 0.36);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-btn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? 'Suara efek dinyalakan' : 'Suara efek dimatikan', soundEnabled ? '🔊' : '🔇');
+        }
+
+        // --- 4. NOTIFIKASI TOAST ---
+        let toastTimeout;
+        function showToast(msg, icon = '💡') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        // --- 5. LOGIN & NAVIGASI TAB ---
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value;
+
+            if (!nama || !kelas) {
+                showToast('Isi nama lengkap dan kelasmu dulu ya!', '⚠️');
+                return;
+            }
+
+            studentData = { nama, kelas };
+            sessionStorage.setItem('ipas_akar_student', JSON.stringify(studentData));
+            playTone('correct');
+            enterMainApp();
+        });
+
+        function enterMainApp() {
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('app-header').classList.remove('hidden');
+            document.getElementById('student-badge').textContent = `${studentData.nama} • Kelas ${studentData.kelas}`;
+            switchTab('eksplorasi');
+        }
+
+        function switchTab(tabName) {
+            playTone('click');
+            // Sembunyikan semua layar utama
+            ['eksplorasi', 'minigame', 'kuis'].forEach(name => {
+                document.getElementById(`screen-${name}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${name}`);
+                btn.className = "nav-tab py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-sm md:text-base transition flex items-center justify-center gap-1.5 bg-white text-slate-600 hover:bg-emerald-50 border-2 border-slate-200";
+            });
+
+            // Tampilkan layar terpilih
+            document.getElementById(`screen-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.className = "nav-tab py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-sm md:text-base transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow-md border-b-4 border-emerald-700";
+
+            if (tabName === 'kuis' && currentQuestionIdx === 0 && !questionAnswered) {
+                loadQuizQuestion();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 6. LOGIKA EKSPLORASI ANATOMI AKAR ---
+        const ROOT_PARTS_DATA = {
+            batang: {
+                icon: "🪵",
+                badge: "Bagian 1 • Utama",
+                title: "Batang Akar (Akar Utama)",
+                desc: "Bagian akar yang paling besar dan kokoh, terletak tepat di bawah pangkal batang tumbuhan yang ada di permukaan tanah.",
+                func: "Menopang tumbuhan agar berdiri tegak dan tidak mudah roboh tertiup angin, serta menjadi jalur utama mengalirkan air ke batang.",
+                example: "Pada tanaman wortel atau singkong, batang akar ini membesar untuk menyimpan cadangan makanan!"
+            },
+            cabang: {
+                icon: "🌿",
+                badge: "Bagian 2 • Percabangan",
+                title: "Cabang Akar",
+                desc: "Bagian akar yang tumbuh menyamping keluar dari batang akar utama menuju berbagai arah di dalam tanah.",
+                func: "Memperluas jangkauan akar di dalam tanah agar cengkeraman tumbuhan semakin kuat dan bisa mencari sumber air lebih jauh.",
+                example: "Pohon beringin dan pohon mangga memiliki cabang akar yang sangat luas di bawah tanah."
+            },
+            rambut: {
+                icon: "✨",
+                badge: "Bagian 3 • Penyerap",
+                title: "Rambut Akar (Bulu Akar)",
+                desc: "Serabut-serabut sangat halus dan lembut seperti bulu yang tumbuh di dekat ujung-ujung cabang akar.",
+                func: "Menyerap air dan zat hara (mineral/pupuk) dari dalam tanah untuk dimasak di daun saat fotosintesis.",
+                example: "Rambut akar jumlahnya ribuan sehingga penyerapan air menjadi sangat cepat!"
+            },
+            tudung: {
+                icon: "🛡️",
+                badge: "Bagian 4 • Pelindung",
+                title: "Tudung Akar (Kaliptra)",
+                desc: "Bagian paling ujung dari akar yang bentuknya menyerupai topi atau helm pelindung.",
+                func: "Melindungi ujung akar yang masih muda dan lunak agar tidak rusak atau luka saat menembus tanah yang keras dan berbatu.",
+                example: "Tudung akar mengeluarkan lendir khusus agar akar mudah meluncur menembus butiran tanah."
+            },
+            tunggang: {
+                icon: "🌳",
+                badge: "Jenis Akar 1",
+                title: "Akar Tunggang",
+                desc: "Sistem perakaran yang memiliki satu akar pokok (utama) berukuran besar yang tumbuh lurus jauh ke dalam tanah, lalu memiliki cabang-cabang kecil.",
+                func: "Membuat tumbuhan berbatang kayu besar berdiri sangat kokoh dan mampu menjangkau air jauh di dalam tanah.",
+                example: "Umumnya dimiliki tumbuhan berkeping dua (dikotil), seperti Mangga, Jeruk, Rambutan, Wortel, dan Bayam."
+            },
+            serabut: {
+                icon: "🌾",
+                badge: "Jenis Akar 2",
+                title: "Akar Serabut",
+                desc: "Sistem perakaran yang tidak memiliki akar utama. Semua akar tumbuh bergerombol dari pangkal batang dengan ukuran yang hampir sama kecil.",
+                func: "Mencengkeram lapisan tanah bagian atas dengan rapat sehingga sangat bagus untuk mencegah tanah longsor atau erosi.",
+                example: "Umumnya dimiliki tumbuhan berkeping satu (monokotil), seperti Padi, Jagung, Kelapa, Pisang, dan Bawang."
+            }
+        };
+
+        function setExploreView(view) {
+            playTone('click');
+            const isAnatomi = view === 'anatomi';
+            document.getElementById('view-anatomi').classList.toggle('hidden', !isAnatomi);
+            document.getElementById('view-jenis').classList.toggle('hidden', isAnatomi);
+
+            document.getElementById('btn-view-anatomi').className = isAnatomi 
+                ? "flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-white shadow transition"
+                : "flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition";
+            
+            document.getElementById('btn-view-jenis').className = !isAnatomi 
+                ? "flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-white shadow transition"
+                : "flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition";
+        }
+
+        function showPartInfo(partKey) {
+            const data = ROOT_PARTS_DATA[partKey];
+            if (!data) return;
+
+            playTone('click');
+            document.getElementById('modal-icon').textContent = data.icon;
+            document.getElementById('modal-badge').textContent = data.badge;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-desc').textContent = data.desc;
+            document.getElementById('modal-func').textContent = data.func;
+            document.getElementById('modal-example').textContent = data.example;
+
+            document.getElementById('info-modal').classList.remove('hidden');
+
+            // Hitung progres 4 bagian anatomi
+            if (['batang', 'cabang', 'rambut', 'tudung'].includes(partKey)) {
+                exploredParts.add(partKey);
+                document.getElementById('explored-counter').textContent = `Dipilih: ${exploredParts.size} / 4 Bagian`;
+            }
+        }
+
+        function closePartModal() {
+            playTone('click');
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        // --- 7. LOGIKA MINI-GAME KLASIFIKASI (TAP-TO-SELECT) ---
+        const PLANTS_DATA = [
+            { id: 'mangga', name: 'Pohon Mangga', emoji: '🥭', type: 'tunggang' },
+            { id: 'padi', name: 'Tanaman Padi', emoji: '🌾', type: 'serabut' },
+            { id: 'wortel', name: 'Wortel', emoji: '🥕', type: 'tunggang' },
+            { id: 'jagung', name: 'Jagung', emoji: '🌽', type: 'serabut' },
+            { id: 'bayam', name: 'Bayam', emoji: '🥬', type: 'tunggang' },
+            { id: 'kelapa', name: 'Pohon Kelapa', emoji: '🥥', type: 'serabut' }
+        ];
+
+        function renderMiniGameCards() {
+            const container = document.getElementById('plant-cards-container');
+            container.innerHTML = '';
+            
+            // Acak urutan kartu setiap kali dimuat
+            const shuffled = [...PLANTS_DATA].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(plant => {
+                const card = document.createElement('button');
+                card.id = `plant-card-${plant.id}`;
+                card.onclick = () => selectPlantCard(plant.id);
+                card.className = "plant-item p-3 rounded-2xl bg-white border-3 border-slate-200 hover:border-sky-400 shadow-sm flex flex-col items-center justify-center gap-1.5 transition transform active:scale-95";
+                card.innerHTML = `
+                    <span class="text-4xl sm:text-5xl">${plant.emoji}</span>
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-800 text-center leading-tight">${plant.name}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectPlantCard(plantId) {
+            playTone('click');
+            selectedPlantId = plantId;
+
+            // Reset gaya semua kartu
+            document.querySelectorAll('.plant-item').forEach(el => {
+                el.classList.remove('ring-4', 'ring-sky-400', 'bg-sky-50', 'scale-105', 'border-sky-500');
+            });
+
+            // Sorot kartu yang dipilih
+            const activeCard = document.getElementById(`plant-card-${plantId}`);
+            if (activeCard) {
+                activeCard.classList.add('ring-4', 'ring-sky-400', 'bg-sky-50', 'scale-105', 'border-sky-500');
+            }
+
+            const plant = PLANTS_DATA.find(p => p.id === plantId);
+            document.getElementById('game-hint-text').innerHTML = `
+                ✨ Kamu memilih <strong>${plant.emoji} ${plant.name}</strong>. Sekarang ketuk keranjang jenis akarnya di bawah!
+            `;
+        }
+
+        function dropToBasket(basketType) {
+            if (!selectedPlantId) {
+                showToast('Ketuk/pilih gambar tumbuhan dulu ya!', '👆');
+                return;
+            }
+
+            const plant = PLANTS_DATA.find(p => p.id === selectedPlantId);
+            const basketEl = document.getElementById(`basket-${basketType}`);
+
+            if (plant.type === basketType) {
+                // JAWABAN BENAR
+                playTone('correct');
+                showToast(`Hebat! ${plant.name} berakar ${basketType}.`, '✅');
+
+                // Hapus kartu dari area atas
+                const cardEl = document.getElementById(`plant-card-${plant.id}`);
+                if (cardEl) cardEl.remove();
+
+                // Tambahkan badge ke dalam keranjang
+                const collectedBox = document.getElementById(`collected-${basketType}`);
+                const placeholder = collectedBox.querySelector('.empty-placeholder');
+                if (placeholder) placeholder.remove();
+
+                const badge = document.createElement('span');
+                badge.className = "px-3 py-1.5 rounded-xl bg-white shadow-sm border border-slate-200 font-extrabold text-xs sm:text-sm text-slate-800 flex items-center gap-1";
+                badge.innerHTML = `<span>${plant.emoji}</span> <span>${plant.name}</span>`;
+                collectedBox.appendChild(badge);
+
+                classifiedCount++;
+                selectedPlantId = null;
+                document.getElementById('game-score-display').textContent = `${classifiedCount} / ${PLANTS_DATA.length}`;
+                document.getElementById('game-hint-text').textContent = '👇 Pilih kartu tumbuhan berikutnya:';
+
+                // Cek apakah semua selesai
+                if (classifiedCount === PLANTS_DATA.length) {
+                    playTone('win');
+                    document.getElementById('plant-cards-container').classList.add('hidden');
+                    document.getElementById('game-hint-text').classList.add('hidden');
+                    document.getElementById('game-complete-banner').classList.remove('hidden');
+                }
+            } else {
+                // JAWABAN SALAH
+                playTone('wrong');
+                basketEl.classList.add('animate-shake');
+                setTimeout(() => basketEl.classList.remove('animate-shake'), 400);
+                showToast(`Ups! ${plant.name} bukan akar ${basketType}. Coba keranjang satunya!`, '❌');
+            }
+        }
+
+        function resetMiniGame() {
+            playTone('click');
+            selectedPlantId = null;
+            classifiedCount = 0;
+            document.getElementById('game-score-display').textContent = `0 / ${PLANTS_DATA.length}`;
+            document.getElementById('plant-cards-container').classList.remove('hidden');
+            document.getElementById('game-hint-text').classList.remove('hidden');
+            document.getElementById('game-hint-text').textContent = '👇 Pilih salah satu kartu tumbuhan di bawah ini:';
+            document.getElementById('game-complete-banner').classList.add('hidden');
+
+            document.getElementById('collected-tunggang').innerHTML = '<span class="text-xs text-emerald-600/70 font-bold self-center empty-placeholder">Ketuk di sini untuk memasukkan...</span>';
+            document.getElementById('collected-serabut').innerHTML = '<span class="text-xs text-amber-700/70 font-bold self-center empty-placeholder">Ketuk di sini untuk memasukkan...</span>';
+
+            renderMiniGameCards();
+        }
+
+        // --- 8. LOGIKA KUIS EVALUASI (5 SOAL) ---
+        const QUIZ_QUESTIONS = [
+            {
+                q: "1. Saat angin bertiup sangat kencang, pohon mangga di halaman sekolah tetap berdiri tegak dan tidak mudah roboh. Bagian tumbuhan yang berperan penting dalam peristiwa ini adalah...",
+                options: [
+                    "A. Daun yang lebar",
+                    "B. Akar yang mencengkeram tanah dengan kuat",
+                    "C. Bunga yang berwarna cerah",
+                    "D. Buah yang manis"
+                ],
+                answer: 1,
+                explanation: "Salah satu fungsi utama akar adalah menopang dan memperkokoh berdirinya tumbuhan di dalam tanah agar tidak mudah tumbang."
+            },
+            {
+                q: "2. Ujung akar yang masih muda selalu bergerak menembus tanah yang keras dan berbatu. Bagian akar yang bertugas melindungi ujung akar agar tidak rusak adalah...",
+                options: [
+                    "A. Tudung akar",
+                    "B. Batang akar",
+                    "C. Rambut akar",
+                    "D. Kelopak bunga"
+                ],
+                answer: 0,
+                explanation: "Tudung akar (kaliptra) berada di ujung paling bawah akar dan berfungsi seperti helm pelindung saat akar menembus butiran tanah."
+            },
+            {
+                q: "3. Ibu menanam tanaman bayam dan jagung di kebun. Jika kedua tanaman tersebut dicabut, perbedaan jenis akarnya yang benar adalah...",
+                options: [
+                    "A. Bayam berakar serabut, jagung berakar tunggang",
+                    "B. Keduanya memiliki akar tunggang yang besar",
+                    "C. Bayam berakar tunggang, jagung berakar serabut",
+                    "D. Keduanya tidak memiliki akar"
+                ],
+                answer: 2,
+                explanation: "Bayam adalah tumbuhan dikotil yang memiliki akar tunggang, sedangkan jagung termasuk tumbuhan monokotil yang memiliki akar serabut."
+            },
+            {
+                q: "4. Bagian akar yang bentuknya sangat halus seperti bulu-bulu kecil dan bertugas menyerap air serta zat hara dari dalam tanah adalah...",
+                options: [
+                    "A. Tudung akar",
+                    "B. Pangkal batang",
+                    "C. Rambut akar",
+                    "D. Kulit kayu"
+                ],
+                answer: 2,
+                explanation: "Rambut akar memperluas bidang penyerapan sehingga air dan mineral dari dalam tanah dapat diserap dengan maksimal."
+            },
+            {
+                q: "5. Pada beberapa tumbuhan seperti wortel dan singkong, akar mengalami perubahan bentuk menjadi besar dan menggembung. Fungsi khusus akar pada tumbuhan tersebut adalah untuk...",
+                options: [
+                    "A. Tempat membuat makanan (fotosintesis)",
+                    "B. Menyimpan cadangan makanan",
+                    "C. Alat perkembangbiakan dengan biji",
+                    "D. Menarik perhatian serangga"
+                ],
+                answer: 1,
+                explanation: "Wortel dan singkong menyimpan cadangan makanannya di dalam akar (umbi akar) yang sering kita konsumsi sebagai sayuran!"
+            }
+        ];
+
+        function loadQuizQuestion() {
+            questionAnswered = false;
+            const qData = QUIZ_QUESTIONS[currentQuestionIdx];
+
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQuestionIdx + 1} dari ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+            document.getElementById('quiz-question-text').textContent = qData.q;
+
+            const optionsBox = document.getElementById('quiz-options-container');
+            optionsBox.innerHTML = '';
+
+            qData.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => checkQuizAnswer(index, btn);
+                btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-slate-700 text-sm sm:text-base transition flex items-center justify-between gap-2";
+                btn.innerHTML = `<span>${optText}</span>`;
+                optionsBox.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+        }
+
+        function checkQuizAnswer(selectedIndex, btnEl) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const qData = QUIZ_QUESTIONS[currentQuestionIdx];
+            const isCorrect = selectedIndex === qData.answer;
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+
+            // Nonaktifkan semua tombol opsi
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qData.answer) {
+                    btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-3 border-emerald-500 bg-emerald-100 font-extrabold text-emerald-900 text-sm sm:text-base flex items-center justify-between gap-2";
+                    btn.innerHTML += `<span>✅</span>`;
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-3 border-red-400 bg-red-100 font-bold text-red-900 text-sm sm:text-base flex items-center justify-between gap-2";
+                    btn.innerHTML += `<span>❌</span>`;
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const fbBox = document.getElementById('quiz-feedback-box');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbDesc = document.getElementById('quiz-feedback-desc');
+
+            if (isCorrect) {
+                playTone('correct');
+                quizScore += 20;
+                correctAnswersCount++;
+                fbBox.className = "mt-6 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-900";
+                fbTitle.textContent = "🎉 Jawabanmu Tepat Sekali! (+20 Poin)";
+            } else {
+                playTone('wrong');
+                fbBox.className = "mt-6 p-4 rounded-2xl border-2 border-amber-300 bg-amber-50 text-amber-950";
+                fbTitle.textContent = "💡 Kurang Tepat, Yuk Pelajari Pembahasannya:";
+            }
+
+            fbDesc.textContent = qData.explanation;
+            fbBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentQuestionIdx === QUIZ_QUESTIONS.length - 1 ? "Lihat Skor Akhir 🏆" : "Soal Berikutnya ➡️";
+        }
+
+        function nextQuestion() {
+            playTone('click');
+            if (currentQuestionIdx < QUIZ_QUESTIONS.length - 1) {
+                currentQuestionIdx++;
+                loadQuizQuestion();
+            } else {
+                showFinalQuizResult();
+            }
+        }
+
+        function showFinalQuizResult() {
+            playTone('win');
+            document.getElementById('quiz-active-box').classList.add('hidden');
+            document.getElementById('quiz-result-box').classList.remove('hidden');
+
+            document.getElementById('result-student-info').textContent = `${studentData.nama} (Kelas ${studentData.kelas})`;
+            document.getElementById('final-score-number').textContent = quizScore;
+            document.getElementById('final-correct-count').textContent = `Benar ${correctAnswersCount} dari ${QUIZ_QUESTIONS.length} soal`;
+        }
+
+        function restartQuiz() {
+            playTone('click');
+            currentQuestionIdx = 0;
+            quizScore = 0;
+            correctAnswersCount = 0;
+            scoreSubmitted = false;
+
+            document.getElementById('quiz-result-box').classList.add('hidden');
+            document.getElementById('quiz-active-box').classList.remove('hidden');
+            document.getElementById('submit-status-box').classList.add('hidden');
+            
+            const submitBtn = document.getElementById('btn-submit-score');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            submitBtn.innerHTML = `<span>📤</span> <span>Kirim Nilai ke Guru</span>`;
+
+            loadQuizQuestion();
+        }
+
+        // --- 9. INTEGRASI PENGIRIMAN SKOR KE GOOGLE SPREADSHEET ---
+        async function submitScoreToTeacher() {
+            if (scoreSubmitted) {
+                showToast('Nilaimu sudah terkirim ke Bapak/Ibu Guru!', '✅');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-score');
+            const statusBox = document.getElementById('submit-status-box');
+
+            // Validasi jika guru belum mengganti URL contoh
+            if (CONFIG_GURU.GOOGLE_APPS_SCRIPT_URL.includes("CONTOH_ID_DEPLOYMENT_SCRIPT")) {
+                statusBox.className = "p-4 rounded-2xl text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300";
+                statusBox.innerHTML = "⚠️ Mode Simulasi: URL Google Apps Script belum dipasang oleh guru. Nilai kamu adalah <strong>" + quizScore + "</strong>.";
+                statusBox.classList.remove('hidden');
+                return;
+            }
+
+            // Ubah tombol ke status loading
+            btn.disabled = true;
+            btn.innerHTML = `<span>⏳</span> <span>Sedang Mengirim Nilai...</span>`;
+
+            const payload = {
+                nama: studentData.nama,
+                kelas: studentData.kelas,
+                skor: quizScore,
+                benar: `${correctAnswersCount}/${QUIZ_QUESTIONS.length}`,
+                waktu: new Date().toLocaleString('id-ID')
+            };
+
+            try {
+                // Menggunakan mode 'no-cors' agar tidak terblokir kebijakan CORS Google Apps Script
+                await fetch(CONFIG_GURU.GOOGLE_APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                playTone('correct');
+                scoreSubmitted = true;
+                btn.innerHTML = `<span>✅</span> <span>Nilai Berhasil Terkirim!</span>`;
+                btn.className = "w-full py-4 px-6 rounded-2xl bg-emerald-500 text-white font-display font-bold text-lg shadow flex items-center justify-center gap-2 cursor-default";
+
+                statusBox.className = "p-4 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                statusBox.textContent = `Terima kasih ${studentData.nama}! Nilai (${quizScore}) sudah masuk ke buku nilai Bapak/Ibu Guru.`;
+                statusBox.classList.remove('hidden');
+
+            } catch (error) {
+                playTone('wrong');
+                btn.disabled = false;
+                btn.innerHTML = `<span>📤</span> <span>Coba Kirim Lagi</span>`;
+
+                statusBox.className = "p-4 rounded-2xl text-sm font-bold bg-red-100 text-red-900 border border-red-300";
+                statusBox.textContent = "Gagal terhubung ke internet. Periksa sinyal HP/Laptopmu lalu klik tombol kirim lagi ya!";
+                statusBox.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
